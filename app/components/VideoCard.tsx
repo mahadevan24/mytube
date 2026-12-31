@@ -120,7 +120,7 @@ function VideoCard({ video, onPlay, eagerImage = false }: VideoCardProps) {
             className="group flex flex-col gap-3"
             style={{ contentVisibility: 'auto', containIntrinsicSize: '0 280px' }}
         >
-            <div className="relative aspect-video rounded-xl overflow-hidden bg-neutral-200 dark:bg-neutral-900 shadow-sm dark:shadow-lg ring-1 ring-neutral-200 dark:ring-white/5 group-hover:ring-neutral-400 dark:group-hover:ring-white/30 transition-all duration-300">
+            <div className="relative aspect-video overflow-hidden rounded-2xl bg-[var(--surface-2)] shadow-sm ring-1 ring-[var(--line)] transition-all duration-200 group-hover:ring-[var(--accent)]">
                 <a
                     href={ytExternalLink}
                     target="_blank"
@@ -135,23 +135,23 @@ function VideoCard({ video, onPlay, eagerImage = false }: VideoCardProps) {
                             fill
                             loading={eagerImage ? 'eager' : 'lazy'}
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                     ) : (
                         <div className="h-full w-full bg-neutral-200 dark:bg-neutral-900" />
                     )}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+                    <div className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/15" />
 
                     {/* Resume Timestamp Badge */}
                     {progress && progress.seconds > 0 && (
-                        <span className="absolute bottom-2 left-2 bg-black/85 backdrop-blur-md text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm border border-white/30 flex items-center gap-1 z-10">
+                        <span className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-md bg-black/85 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
                             <Play size={10} className="fill-white" />
                             Resume {formatSecondsToTimestamp(progress.seconds)}
                         </span>
                     )}
 
                     {video.duration && (
-                        <span className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md text-white/90 text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm border border-white/10 tracking-wide z-10">
+                        <span className="absolute right-2 bottom-2 z-10 rounded-md bg-black/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white/90 shadow-sm">
                             {formatDuration(video.duration)}
                         </span>
                     )}
@@ -160,7 +160,7 @@ function VideoCard({ video, onPlay, eagerImage = false }: VideoCardProps) {
                     {progress && progress.seconds > 0 && (
                         <div className="absolute bottom-0 left-0 right-0 h-1 bg-neutral-800/80 z-20 overflow-hidden">
                             <div
-                                className="h-full bg-neutral-900 dark:bg-white transition-all duration-300"
+                                className="h-full bg-[var(--accent)] transition-all duration-300"
                                 style={{ width: `${progressPercent > 0 ? progressPercent : 100}%` }}
                             />
                         </div>
@@ -172,7 +172,7 @@ function VideoCard({ video, onPlay, eagerImage = false }: VideoCardProps) {
                     <button
                         onClick={handleSaveToMusic}
                         disabled={isSavingMusic}
-                        className={`p-1.5 rounded-full backdrop-blur-md transition-all duration-200 shadow-md ${isSavedMusic ? 'bg-neutral-800 dark:bg-neutral-200 text-white dark:text-neutral-900 opacity-100' : 'bg-black/60 hover:bg-neutral-800 text-white opacity-0 group-hover:opacity-100 hover:scale-110'}`}
+                        className={`rounded-full p-1.5 shadow-md transition-all duration-200 ${isSavedMusic ? 'bg-[var(--accent)] text-[var(--accent-fg)] opacity-100' : 'bg-black/70 text-white opacity-0 hover:bg-[var(--accent)] group-hover:opacity-100'}`}
                         title={isSavedMusic ? 'Saved to Music List' : 'Save to Music List'}
                     >
                         {isSavingMusic ? (
@@ -187,7 +187,7 @@ function VideoCard({ video, onPlay, eagerImage = false }: VideoCardProps) {
                     <button
                         onClick={handleSaveToWatchlist}
                         disabled={isSaving}
-                        className={`p-1.5 rounded-full backdrop-blur-md transition-all duration-200 shadow-md ${isSaved ? 'bg-black dark:bg-white text-white dark:text-black opacity-100' : 'bg-black/60 hover:bg-neutral-800 text-white opacity-0 group-hover:opacity-100 hover:scale-110'}`}
+                        className={`rounded-full p-1.5 shadow-md transition-all duration-200 ${isSaved ? 'bg-[var(--accent)] text-[var(--accent-fg)] opacity-100' : 'bg-black/70 text-white opacity-0 hover:bg-[var(--accent)] group-hover:opacity-100'}`}
                         title={isSaved ? 'Saved to Watchlist' : 'Save to Watchlist'}
                     >
                         {isSaving ? (
@@ -205,17 +205,17 @@ function VideoCard({ video, onPlay, eagerImage = false }: VideoCardProps) {
                     href={ytExternalLink}
                     target="_blank"
                     onClick={handleClick}
-                    className="text-neutral-900 dark:text-neutral-200 font-semibold text-sm line-clamp-2 leading-snug group-hover:text-black dark:group-hover:text-white transition-colors cursor-pointer"
+                    className="line-clamp-2 cursor-pointer text-sm font-semibold leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]"
                     rel="noreferrer"
                 >
                     {video.title}
                 </a>
                 <div className="flex items-center justify-between mt-1">
-                    <Link href={`https://youtube.com/channel/${video.channelId}`} target="_blank" className="text-neutral-500 dark:text-neutral-400 text-xs hover:text-black dark:hover:text-white transition-colors truncate max-w-[60%]">
+                    <Link href={`https://youtube.com/channel/${video.channelId}`} target="_blank" className="max-w-[60%] truncate text-xs text-[var(--muted)] transition-colors hover:text-[var(--ink)]">
                         {video.channelTitle}
                     </Link>
-                    <div className="text-neutral-500 text-[10px] flex items-center gap-1 bg-neutral-100 dark:bg-neutral-900/50 px-1.5 py-0.5 rounded border border-neutral-200 dark:border-white/5">
-                        <Clock size={10} className="text-neutral-600" />
+                    <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] text-[var(--muted)]">
+                        <Clock size={10} className="text-[var(--accent)]" />
                         <span suppressHydrationWarning>{timeAgo(video.publishedAt)}</span>
                     </div>
                 </div>

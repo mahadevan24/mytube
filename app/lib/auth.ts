@@ -2,6 +2,7 @@ import { pbkdf2Sync, randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import { supabase } from './supabase';
+import { getCached, setCached } from './ttlCache';
 
 export function hashPassword(password: string): string {
     const salt = randomBytes(16).toString('hex');
@@ -31,6 +32,9 @@ export const getCurrentUser = cache(async (): Promise<UserSession | null> => {
         }
 
         const userId = sessionCookie.value;
+        const cacheKey = `user:${userId}`;
+        const cachedUser = getCached<UserSession>(cacheKey);
+        if (cachedUser) return cachedUser;
 
         // Fetch user info from Supabase
         const { data, error } = await supabase
@@ -43,11 +47,11 @@ export const getCurrentUser = cache(async (): Promise<UserSession | null> => {
             return null;
         }
 
-        return {
+        return setCached(cacheKey, {
             userId: data.id,
             username: data.username,
             youtubeApiKey: data.youtube_api_key || null,
-        };
+        }, 30_000);
     } catch (error) {
         console.error('Error fetching current user:', error);
         return null;

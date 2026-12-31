@@ -59,12 +59,20 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
     const [isFetchingRecs, setIsFetchingRecs] = useState(false);
     const [activePreset, setActivePreset] = useState<string>('');
     const [discoverQuery, setDiscoverQuery] = useState('');
+    const recsCache = useState(() => new Map<string, Video[]>())[0];
 
     // Fetch music recommendations
     const fetchRecommendations = async (queryToSearch: string) => {
+        const cacheKey = queryToSearch.trim().toLowerCase();
+        const cached = recsCache.get(cacheKey);
+        if (cached) {
+            setRecommendations(cached);
+            return;
+        }
         setIsFetchingRecs(true);
         try {
             const recs = await getMusicRecommendationsAction(queryToSearch);
+            recsCache.set(cacheKey, recs);
             setRecommendations(recs);
         } catch (err) {
             console.error('Failed to fetch recommendations:', err);
@@ -74,12 +82,13 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
         }
     };
 
-    // Load recommendations on first tab switch
+    // Prefetch recommendations so the Discover tab opens instantly
     useEffect(() => {
-        if (activeTab === 'discover' && recommendations.length === 0 && !isFetchingRecs) {
+        if (recommendations.length === 0 && !isFetchingRecs) {
             fetchRecommendations(activePreset);
         }
-    }, [activeTab]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // Handle tab change & sync music list
     const handleTabChange = async (tab: 'my-list' | 'discover') => {
@@ -192,7 +201,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                             onClick={() => handleTabChange('my-list')}
                             className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                                 activeTab === 'my-list'
-                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
                                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                             }`}
                         >
@@ -204,7 +213,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                             onClick={() => handleTabChange('discover')}
                             className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                                 activeTab === 'discover'
-                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
                                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                             }`}
                         >
@@ -216,7 +225,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                     {musicList.length > 0 && (
                         <button
                             onClick={handlePlayRandom}
-                            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all hover:scale-105"
+                            className="px-3.5 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all hover:scale-105"
                         >
                             <Play size={12} className="fill-white" />
                             <span>Random Play</span>
@@ -236,14 +245,14 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                                 value={inputUrl}
                                 onChange={e => setInputUrl(e.target.value)}
                                 placeholder="Paste YouTube Music Video Link..."
-                                className="w-full pl-9 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs transition-all"
+                                className="w-full pl-9 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] text-xs transition-all"
                                 disabled={isLoading}
                             />
                         </div>
                         <button
                             type="submit"
                             disabled={isLoading || !inputUrl.trim()}
-                            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            className="px-3.5 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-fg)] font-semibold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
                         >
                             {isLoading ? (
                                 <>
@@ -267,7 +276,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                     {/* Toolbar: Search & Sort */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 pb-1">
                         <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
-                            <Disc size={14} className="text-emerald-500" />
+                            <Disc size={14} className="text-[var(--accent)]" />
                             <span>{sortedMusicList.length} music video{sortedMusicList.length === 1 ? '' : 's'}</span>
                         </div>
 
@@ -279,7 +288,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     placeholder="Search music list..."
-                                    className="w-full pl-8 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    className="w-full pl-8 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                                 />
                                 <Search size={14} className="absolute left-2.5 top-2.5 text-neutral-400" />
                             </div>
@@ -289,7 +298,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                                 <select
                                     value={sortBy}
                                     onChange={e => setSortBy(e.target.value as typeof sortBy)}
-                                    className="appearance-none pl-8 pr-6 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                                    className="appearance-none pl-8 pr-6 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] cursor-pointer"
                                 >
                                     <option value="newest">Newest First</option>
                                     <option value="oldest">Oldest First</option>
@@ -314,7 +323,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                         </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center py-16 px-4 bg-neutral-50 dark:bg-neutral-900/40 border border-dashed border-neutral-300 dark:border-white/10 rounded-2xl text-center space-y-4">
-                            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <div className="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
                                 <Music size={32} />
                             </div>
                             <div className="max-w-md space-y-1">
@@ -347,14 +356,14 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                                     value={discoverQuery}
                                     onChange={e => setDiscoverQuery(e.target.value)}
                                     placeholder="Search YouTube music, artist, genre..."
-                                    className="w-full pl-9 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs transition-all"
+                                    className="w-full pl-9 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] text-xs transition-all"
                                     disabled={isFetchingRecs}
                                 />
                             </div>
                             <button
                                 type="submit"
                                 disabled={isFetchingRecs || !discoverQuery.trim()}
-                                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
+                                className="px-3.5 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-fg)] font-semibold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
                             >
                                 {isFetchingRecs ? (
                                     <Loader2 size={14} className="animate-spin" />
@@ -375,7 +384,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                                         disabled={isFetchingRecs}
                                         className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${
                                             isActive
-                                                ? 'bg-emerald-600 text-white shadow-sm'
+                                                ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
                                                 : 'bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'
                                         }`}
                                     >
@@ -389,7 +398,7 @@ export default function MusicManager({ initialMusicList }: MusicManagerProps) {
                     {/* Recommendations Feed Header */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-xs font-bold text-neutral-600 dark:text-neutral-300">
-                            <Sparkles size={14} className="text-emerald-500" />
+                            <Sparkles size={14} className="text-[var(--accent)]" />
                             <span>
                                 {activePreset ? `Results for "${GENRE_PRESETS.find(p => p.query === activePreset)?.label || activePreset}"` : 'Personalized Recommendations'}
                             </span>

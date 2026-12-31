@@ -19,6 +19,8 @@ export async function GET(
             videos: result.videos,
             nextPageToken: result.nextPageToken,
             hasMore: result.hasMore,
+        }, {
+            headers: { 'Cache-Control': 'private, max-age=60, stale-while-revalidate=300' },
         });
     } catch (error) {
         console.error(`Error fetching channel videos for ${channelId || 'unknown'}:`, error);

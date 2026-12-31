@@ -141,14 +141,14 @@ export default function WatchlistManager({ initialWatchlist }: WatchlistManagerP
                             value={inputUrl}
                             onChange={e => setInputUrl(e.target.value)}
                             placeholder="Paste YouTube Video Link or ID..."
-                            className="w-full pl-9 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs transition-all"
+                            className="w-full pl-9 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] text-xs transition-all"
                             disabled={isLoading}
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={isLoading || !inputUrl.trim()}
-                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        className="px-3.5 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-fg)] font-semibold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
                         {isLoading ? (
                             <>
@@ -171,13 +171,13 @@ export default function WatchlistManager({ initialWatchlist }: WatchlistManagerP
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
                     <button
                         onClick={() => setFilterStatus('all')}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'all' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'all' ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
                     >
                         All ({counts.all})
                     </button>
                     <button
                         onClick={() => setFilterStatus('unwatched')}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'unwatched' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'unwatched' ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
                     >
                         <Bookmark size={13} />
                         Saved ({counts.unwatched})
@@ -185,14 +185,14 @@ export default function WatchlistManager({ initialWatchlist }: WatchlistManagerP
 
                     <button
                         onClick={() => setFilterStatus('watching')}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'watching' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'watching' ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
                     >
                         <Eye size={13} />
                         Watching ({counts.watching})
                     </button>
                     <button
                         onClick={() => setFilterStatus('completed')}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'completed' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${filterStatus === 'completed' ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800'}`}
                     >
                         <CheckCircle2 size={13} />
                         Completed ({counts.completed})
@@ -208,7 +208,7 @@ export default function WatchlistManager({ initialWatchlist }: WatchlistManagerP
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
                             placeholder="Filter Watchlist..."
-                            className="w-full pl-8 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="w-full pl-8 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                         />
                         <Search size={14} className="absolute left-2.5 top-2.5 text-neutral-400" />
                     </div>
@@ -218,7 +218,7 @@ export default function WatchlistManager({ initialWatchlist }: WatchlistManagerP
                         <select
                             value={sortBy}
                             onChange={e => setSortBy(e.target.value as typeof sortBy)}
-                            className="appearance-none pl-8 pr-6 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                            className="appearance-none pl-8 pr-6 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] cursor-pointer"
                         >
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>

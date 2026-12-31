@@ -38,6 +38,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
             videos: result.videos,
             hasMore: false,
+        }, {
+            headers: { 'Cache-Control': 'private, max-age=60, stale-while-revalidate=300' },
         });
     } catch (error) {
         console.error('Error searching videos in route:', error);
