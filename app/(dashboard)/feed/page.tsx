@@ -43,7 +43,6 @@ export default async function FeedPage({ searchParams }: PageProps) {
             <CategoryTabs
               categories={interests.categories}
               activeCategoryId={(resolvedSearchParams.categoryId as string) || null}
-              onSelect={() => undefined}
             />
           )}
           <Loader />
