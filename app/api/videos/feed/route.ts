@@ -48,6 +48,8 @@ export async function GET(request: NextRequest) {
             videos: result.videos,
             channelTokens: result.channelTokens,
             hasMore: result.hasMore,
+        }, {
+            headers: { 'Cache-Control': 'private, max-age=60, stale-while-revalidate=300' },
         });
     } catch (error) {
         console.error('Error fetching personalized feed:', error);

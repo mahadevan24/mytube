@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import { getCurrentUser } from './auth';
 import { cache } from 'react';
 import { Channel, UserInterests, Category, WatchlistVideo, WatchlistStatus, MusicVideo } from './types';
+import { getCached, invalidateCache, setCached } from './ttlCache';
 
 const UNCATEGORIZED_ID = 'uncategorized';
 
@@ -25,6 +26,12 @@ async function readData(explicitUserId?: string): Promise<UserInterests> {
     const userId = await getTargetUserId(explicitUserId);
     if (!userId) {
         return getDefaultInterests();
+    }
+
+    const cacheKey = `interests:${userId}`;
+    const cachedInterests = getCached<UserInterests>(cacheKey);
+    if (cachedInterests) {
+        return structuredClone(cachedInterests);
     }
 
     try {
@@ -70,7 +77,8 @@ async function readData(explicitUserId?: string): Promise<UserInterests> {
         if (!res.musicList) res.musicList = [];
         if (!res.categories) res.categories = [{ id: UNCATEGORIZED_ID, name: 'Channels', channelIds: [] }];
         if (!res.channels) res.channels = [];
-        return res;
+        setCached(cacheKey, res, 15_000);
+        return structuredClone(res);
     } catch (error) {
         console.error('Error reading data:', error);
         return getDefaultInterests();
@@ -83,6 +91,8 @@ async function writeData(data: UserInterests, explicitUserId?: string): Promise<
         console.error('Cannot write data: No user logged in');
         return;
     }
+
+    invalidateCache(`interests:${userId}`);
 
     try {
         const existingResult = await supabase

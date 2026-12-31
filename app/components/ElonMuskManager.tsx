@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import { Video } from '../lib/types';
 import VideoCard from './VideoCard';
@@ -22,15 +22,39 @@ export default function ElonMuskManager({ initialVideos }: ElonMuskManagerProps)
     const [activeSearchTerm, setActiveSearchTerm] = useState('');
     const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
+    const cacheRef = useRef<Record<string, Video[]>>({ 'all:': initialVideos });
+
+    const cacheKey = (filter: ElonFilter, query: string) => `${filter}:${query.trim().toLowerCase()}`;
+
+    const loadVideos = (filter: ElonFilter, query: string) => {
+        const key = cacheKey(filter, query);
+        const cached = cacheRef.current[key];
+        if (cached) {
+            setVideos(cached);
+            return;
+        }
+        startTransition(async () => {
+            const fetched = await getElonMuskVideosAction(filter, query);
+            cacheRef.current[key] = fetched;
+            setVideos(fetched);
+        });
+    };
+
+    useEffect(() => {
+        (['talks', 'interviews', 'podcasts'] as ElonFilter[]).forEach((filter) => {
+            const key = cacheKey(filter, '');
+            if (cacheRef.current[key]) return;
+            void getElonMuskVideosAction(filter).then((fetched) => {
+                cacheRef.current[key] = fetched;
+            });
+        });
+    }, []);
 
     const handleFilterChange = (filter: ElonFilter) => {
         setActiveFilter(filter);
         setSearchQuery('');
         setActiveSearchTerm('');
-        startTransition(async () => {
-            const fetched = await getElonMuskVideosAction(filter);
-            setVideos(fetched);
-        });
+        loadVideos(filter, '');
     };
 
     const handleSearchSubmit = (e?: React.FormEvent) => {
@@ -40,23 +64,19 @@ export default function ElonMuskManager({ initialVideos }: ElonMuskManagerProps)
         const queryToUse = searchQuery.trim();
         setActiveSearchTerm(queryToUse);
 
-        startTransition(async () => {
-            const fetched = await getElonMuskVideosAction(activeFilter, queryToUse);
-            setVideos(fetched);
-        });
+        loadVideos(activeFilter, queryToUse);
     };
 
     const handleRefresh = () => {
-        startTransition(async () => {
-            const fetched = await getElonMuskVideosAction(activeFilter, activeSearchTerm);
-            setVideos(fetched);
-        });
+        const key = cacheKey(activeFilter, activeSearchTerm);
+        delete cacheRef.current[key];
+        loadVideos(activeFilter, activeSearchTerm);
     };
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-500 pb-12">
+        <div className="space-y-6 pb-12">
             {/* Controls Bar: Filters, Search & Refresh */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/10 pb-4">
+            <div className="flex flex-col items-stretch justify-between gap-4 border-b border-[var(--line)] pb-4 sm:flex-row sm:items-center">
                 {/* Filter Tabs */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                     {[
@@ -73,8 +93,8 @@ export default function ElonMuskManager({ initialVideos }: ElonMuskManagerProps)
                                 onClick={() => handleFilterChange(tab.id as ElonFilter)}
                                 className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition-all ${
                                     isActive
-                                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-black shadow-md scale-[1.02]'
-                                        : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                                        ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-md'
+                                        : 'bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]'
                                 }`}
                             >
                                 <Icon size={14} />
@@ -101,10 +121,7 @@ export default function ElonMuskManager({ initialVideos }: ElonMuskManagerProps)
                                 onClick={() => {
                                     setSearchQuery('');
                                     setActiveSearchTerm('');
-                                    startTransition(async () => {
-                                        const fetched = await getElonMuskVideosAction(activeFilter, '');
-                                        setVideos(fetched);
-                                    });
+                                    loadVideos(activeFilter, '');
                                 }}
                                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-white"
                             >

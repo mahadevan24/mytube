@@ -2,47 +2,78 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
 }
 
+:root {
+  --background: #f3eee6;
+  --foreground: #1b1612;
+  --canvas: #f3eee6;
+  --surface: #fffaf4;
+  --surface-2: #e7dfd3;
+  --ink: #1b1612;
+  --muted: #6f655c;
+  --line: rgba(27, 22, 18, 0.1);
+  --accent: #e24a2b;
+  --accent-hover: #c93d21;
+  --accent-fg: #fff8f4;
+  --accent-soft: rgba(226, 74, 43, 0.12);
+  --shadow: 0 18px 40px rgba(48, 32, 18, 0.08);
+}
 
-
-/* Use .dark class for theme switching (controlled by next-themes) */
 :root.dark {
-  --background: #050505;
-  --foreground: #e5e5e5;
+  --background: #0d0b0a;
+  --foreground: #f4ece3;
+  --canvas: #0d0b0a;
+  --surface: #171311;
+  --surface-2: #241e1a;
+  --ink: #f4ece3;
+  --muted: #b3a79b;
+  --line: rgba(244, 236, 227, 0.1);
+  --accent: #ff6a45;
+  --accent-hover: #ff8263;
+  --accent-fg: #1a0d09;
+  --accent-soft: rgba(255, 106, 69, 0.16);
+  --shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
 }
 
-/* Glassmorphism Utilities */
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
 .glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
 }
 
 .glass-hover:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
 
-/* Custom Scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(160, 160, 160, 0.25) transparent;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -50,15 +81,14 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(160, 160, 160, 0.25);
-  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--muted) 40%, transparent);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(160, 160, 160, 0.45);
+  background-color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 
-/* Hide scrollbar utility */
 .scrollbar-none,
 .no-scrollbar {
   -ms-overflow-style: none;
@@ -68,4 +98,9 @@ body {
 .scrollbar-none::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
 }

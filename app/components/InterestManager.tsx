@@ -773,11 +773,12 @@ export default function InterestManager() {
             {/* Top Sidebar Navigation */}
             <div className="flex flex-col gap-1 mb-3 pb-3 border-b border-neutral-200 dark:border-white/10">
                 <Link
-                    href="/feed"
+                    href="/feed?categoryId=all"
+                    prefetch
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                         pathname === '/feed'
-                            ? 'bg-black dark:bg-white text-white dark:text-black shadow-md'
-                            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-md'
+                            : 'text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                     <Tv size={16} />
@@ -785,10 +786,11 @@ export default function InterestManager() {
                 </Link>
                 <Link
                     href="/watchlist"
+                    prefetch
                     className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                         pathname === '/watchlist'
-                            ? 'bg-black dark:bg-white text-white dark:text-black shadow-md'
-                            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-md'
+                            : 'text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                     <div className="flex items-center gap-2.5">
@@ -807,10 +809,11 @@ export default function InterestManager() {
                 </Link>
                 <Link
                     href="/music"
+                    prefetch
                     className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                         pathname === '/music'
-                            ? 'bg-black dark:bg-white text-white dark:text-black shadow-md'
-                            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-md'
+                            : 'text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                     <div className="flex items-center gap-2.5">

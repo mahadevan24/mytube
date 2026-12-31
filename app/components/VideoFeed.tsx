@@ -93,7 +93,7 @@ export default function VideoFeed({ initialVideos, title, fetchMore, initialPage
 
     return (
         <>
-            <h2 className="text-xl font-bold tracking-wide text-neutral-900 dark:text-white mb-6">{title}</h2>
+            <h2 className="font-display mb-6 text-2xl font-semibold tracking-tight text-[var(--ink)]">{title}</h2>
             {videos.length === 0 && !isLoading ? (
                 <div className="text-center text-neutral-500 mt-20">
                     <p>No videos found matching your criteria.</p>
@@ -101,7 +101,7 @@ export default function VideoFeed({ initialVideos, title, fetchMore, initialPage
                 </div>
             ) : (
                 <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8">
+                    <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {videos.map((video, index) => (
                             <VideoCard
                                 key={video.id}

@@ -38,7 +38,7 @@ export default function MusicCard({ video, onPlay, onRemove }: MusicCardProps) {
     };
 
     return (
-        <div className="group flex flex-col gap-3 bg-white dark:bg-neutral-900/60 p-3 rounded-2xl border border-neutral-200/80 dark:border-white/5 hover:border-neutral-400 dark:hover:border-neutral-600 transition-all duration-300 shadow-sm hover:shadow-xl">
+        <div className="group flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm transition-all duration-200 hover:border-[var(--accent)] hover:shadow-[var(--shadow)]">
             {/* Thumbnail Area */}
             <div className="relative aspect-video rounded-xl overflow-hidden bg-neutral-950 ring-1 ring-neutral-200 dark:ring-white/5 group-hover:ring-neutral-400 dark:group-hover:ring-neutral-600 transition-all duration-300">
                 <button

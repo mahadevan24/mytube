@@ -87,7 +87,7 @@ export default function WatchlistCard({ video, onPlay, onRemove, onStatusChange 
 
     return (
         <div
-            className={`group relative bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-white/10 rounded-2xl p-3 flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:border-neutral-400 dark:hover:border-neutral-600 ${isRemoving ? 'opacity-40 pointer-events-none scale-95' : 'opacity-100 scale-100'}`}
+            className={`group relative flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 transition-all duration-200 hover:border-[var(--accent)] hover:shadow-[var(--shadow)] ${isRemoving ? 'pointer-events-none scale-95 opacity-40' : 'scale-100 opacity-100'}`}
             style={{ contentVisibility: 'auto', containIntrinsicSize: '0 360px' }}
         >
             <div className="space-y-3">

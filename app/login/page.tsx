@@ -4,8 +4,8 @@ import { login } from '../actions';
 import { useFormStatus } from 'react-dom';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Youtube } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
+import BrandMark from '../components/BrandMark';
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -14,8 +14,8 @@ function SubmitButton() {
         <button
             type="submit"
             disabled={pending}
-            className={`w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all ${
-                pending ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.01]'
+            className={`flex w-full justify-center rounded-xl border border-transparent bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-sm transition-all hover:bg-[var(--accent-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2 ${
+                pending ? 'cursor-not-allowed opacity-50' : ''
             }`}
         >
             {pending ? 'Signing in...' : 'Sign in'}
@@ -42,34 +42,34 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors duration-300">
+        <div className="relative flex min-h-screen flex-col justify-center bg-[var(--canvas)] px-4 py-12 text-[var(--ink)] sm:px-6 lg:px-8">
             <div className="absolute top-4 right-4">
                 <ThemeToggle />
             </div>
 
-            <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-                <div className="inline-flex items-center justify-center p-3 bg-emerald-600/10 border border-emerald-500/20 rounded-2xl mb-4">
-                    <Youtube className="w-10 h-10 text-emerald-500" />
+            <div className="text-center sm:mx-auto sm:w-full sm:max-w-md">
+                <div className="mb-5 flex justify-center">
+                    <BrandMark />
                 </div>
-                <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-neutral-900 via-neutral-700 to-neutral-500 dark:from-white dark:via-neutral-200 dark:to-neutral-400 bg-clip-text text-transparent">
-                    MyTube Dashboard
+                <h2 className="font-display text-4xl font-semibold tracking-tight text-[var(--ink)]">
+                    Your private feed
                 </h2>
-                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-                    Log in with your username & password
+                <p className="mt-2 text-sm text-[var(--muted)]">
+                    Log in with your username and password
                 </p>
             </div>
 
             <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl py-8 px-6 shadow-xl dark:shadow-2xl rounded-2xl border border-neutral-200 dark:border-white/10 sm:px-10 space-y-6">
+                <div className="space-y-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] px-6 py-8 shadow-[var(--shadow)] sm:px-10">
                     <form action={clientAction} className="space-y-5">
                         {errorMessage && (
-                            <div className="bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 px-4 py-3 rounded-lg text-sm" role="alert">
+                            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400" role="alert">
                                 <span>{errorMessage}</span>
                             </div>
                         )}
 
                         <div>
-                            <label htmlFor="username" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                            <label htmlFor="username" className="block text-sm font-medium text-[var(--ink)]">
                                 Username
                             </label>
                             <div className="mt-1.5">
@@ -82,13 +82,13 @@ export default function LoginPage() {
                                     required
                                     onKeyDown={handleKeyDown}
                                     placeholder="Enter your username"
-                                    className="block w-full px-3 py-2.5 bg-neutral-100 dark:bg-neutral-800/90 border border-neutral-300 dark:border-neutral-700/80 rounded-lg text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm transition-colors"
+                                    className="block w-full rounded-xl border border-[var(--line)] bg-[var(--canvas)] px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors focus:border-transparent focus:ring-2 focus:ring-[var(--accent)] focus:outline-none"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                            <label htmlFor="password" className="block text-sm font-medium text-[var(--ink)]">
                                 Password
                             </label>
                             <div className="mt-1.5">
@@ -100,7 +100,7 @@ export default function LoginPage() {
                                     required
                                     onKeyDown={handleKeyDown}
                                     placeholder="Enter your password"
-                                    className="block w-full px-3 py-2.5 bg-neutral-100 dark:bg-neutral-800/90 border border-neutral-300 dark:border-neutral-700/80 rounded-lg text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm transition-colors"
+                                    className="block w-full rounded-xl border border-[var(--line)] bg-[var(--canvas)] px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors focus:border-transparent focus:ring-2 focus:ring-[var(--accent)] focus:outline-none"
                                 />
                             </div>
                         </div>
@@ -110,10 +110,10 @@ export default function LoginPage() {
                         </div>
                     </form>
 
-                    <div className="pt-4 border-t border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-neutral-400">
+                    <div className="border-t border-[var(--line)] pt-4 text-center text-sm text-[var(--muted)]">
                         New user?{' '}
-                        <Link href="/onboard" className="font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 underline underline-offset-4 transition-colors">
-                            Set up your account / Onboard here
+                        <Link href="/onboard" className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--accent-hover)]">
+                            Set up your account
                         </Link>
                     </div>
                 </div>

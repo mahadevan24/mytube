@@ -3,6 +3,11 @@ import { google } from 'googleapis';
 import { cache } from 'react';
 import { Video, Channel, MusicVideo } from './types';
 import { getCurrentUser } from './auth';
+import { fingerprint, withCache } from './ttlCache';
+
+const PLAYLIST_TTL_MS = 24 * 60 * 60 * 1000;
+const FEED_TTL_MS = 15 * 60 * 1000;
+const DETAILS_TTL_MS = 30 * 60 * 1000;
 
 const youtube = google.youtube('v3');
 
@@ -23,57 +28,39 @@ const getYoutubeClient = () => {
     return youtube;
 };
 
-// Helper: Get Uploads Playlist ID for a Channel
-async function getUploadsPlaylistId(channelId: string, apiKeyOverride?: string): Promise<string | null> {
-    const yt = getYoutubeClient();
-    const apiKey = apiKeyOverride ?? await getApiKey();
-    try {
-        const response = await yt.channels.list({
-            key: apiKey,
-            part: ['contentDetails'],
-            id: [channelId],
-        });
-
-        const items = response.data.items;
-        if (items && items.length > 0) {
-            return items[0].contentDetails?.relatedPlaylists?.uploads || null;
-        }
-        return null;
-    } catch (error) {
-        console.error(`Error fetching channel details for ${channelId}:`, error);
-        return null;
-    }
-}
-
 async function getUploadsPlaylistIds(
     channelIds: string[],
     apiKey?: string
 ): Promise<Map<string, string>> {
-    const yt = getYoutubeClient();
-    const uniqueIds = Array.from(new Set(channelIds));
-    const chunks: string[][] = [];
-    for (let i = 0; i < uniqueIds.length; i += 50) {
-        chunks.push(uniqueIds.slice(i, i + 50));
-    }
+    const uniqueIds = Array.from(new Set(channelIds)).sort();
+    const cacheKey = `playlists:${fingerprint(apiKey)}:${uniqueIds.join(',')}`;
+    const cached = await withCache(cacheKey, PLAYLIST_TTL_MS, async () => {
+        const yt = getYoutubeClient();
+        const chunks: string[][] = [];
+        for (let i = 0; i < uniqueIds.length; i += 50) {
+            chunks.push(uniqueIds.slice(i, i + 50));
+        }
 
-    try {
-        const responses = await Promise.all(chunks.map(id => yt.channels.list({
-            key: apiKey,
-            part: ['contentDetails'],
-            id,
-        })));
-        const playlistIds = new Map<string, string>();
-        responses.forEach((response) => {
-            (response.data.items || []).forEach((item: any) => {
-                const uploadsId = item.contentDetails?.relatedPlaylists?.uploads;
-                if (item.id && uploadsId) playlistIds.set(item.id, uploadsId);
+        try {
+            const responses = await Promise.all(chunks.map(id => yt.channels.list({
+                key: apiKey,
+                part: ['contentDetails'],
+                id,
+            })));
+            const playlistIds: Record<string, string> = {};
+            responses.forEach((response) => {
+                (response.data.items || []).forEach((item: any) => {
+                    const uploadsId = item.contentDetails?.relatedPlaylists?.uploads;
+                    if (item.id && uploadsId) playlistIds[item.id] = uploadsId;
+                });
             });
-        });
-        return playlistIds;
-    } catch (error) {
-        console.error('Error fetching uploads playlist IDs:', error);
-        return new Map();
-    }
+            return playlistIds;
+        } catch (error) {
+            console.error('Error fetching uploads playlist IDs:', error);
+            return {};
+        }
+    });
+    return new Map(Object.entries(cached));
 }
 
 // Fetch video details (duration) for a list of video IDs
@@ -84,35 +71,39 @@ async function getVideoDetails(
     if (videoIds.length === 0) return new Map();
     const yt = getYoutubeClient();
     const apiKey = apiKeyOverride ?? await getApiKey();
-    try {
-        const uniqueIds = Array.from(new Set(videoIds));
-        const chunks: string[][] = [];
-        for (let i = 0; i < uniqueIds.length; i += 50) {
-            chunks.push(uniqueIds.slice(i, i + 50));
-        }
+    const uniqueIds = Array.from(new Set(videoIds)).sort();
+    const cacheKey = `details:${fingerprint(apiKey)}:${uniqueIds.join(',')}`;
+    const cached = await withCache(cacheKey, DETAILS_TTL_MS, async () => {
+        try {
+            const chunks: string[][] = [];
+            for (let i = 0; i < uniqueIds.length; i += 50) {
+                chunks.push(uniqueIds.slice(i, i + 50));
+            }
 
-        const responses = await Promise.all(chunks.map(id => yt.videos.list({
-            key: apiKey,
-            part: ['contentDetails', 'statistics'],
-            id,
-        })));
+            const responses = await Promise.all(chunks.map(id => yt.videos.list({
+                key: apiKey,
+                part: ['contentDetails', 'statistics'],
+                id,
+            })));
 
-        const detailsMap = new Map<string, { duration: string; viewCount?: string }>();
-        responses.forEach((response) => {
-            (response.data.items || []).forEach((item: any) => {
-                if (item.id) {
-                    detailsMap.set(item.id, {
-                        duration: item.contentDetails?.duration,
-                        viewCount: item.statistics?.viewCount,
-                    });
-                }
+            const details: Record<string, { duration: string; viewCount?: string }> = {};
+            responses.forEach((response) => {
+                (response.data.items || []).forEach((item: any) => {
+                    if (item.id) {
+                        details[item.id] = {
+                            duration: item.contentDetails?.duration,
+                            viewCount: item.statistics?.viewCount,
+                        };
+                    }
+                });
             });
-        });
-        return detailsMap;
-    } catch (error) {
-        console.error('Error fetching video details:', error);
-        return new Map();
-    }
+            return details;
+        } catch (error) {
+            console.error('Error fetching video details:', error);
+            return {};
+        }
+    });
+    return new Map(Object.entries(cached));
 }
 
 // Fetch subscriber count for a list of channel IDs
@@ -170,9 +161,23 @@ export async function getChannelVideos(
     maxResults = 20, 
     pageToken?: string
 ): Promise<ChannelVideosResponse> {
-    const yt = getYoutubeClient();
     const apiKey = await getApiKey();
-    const uploadsPlaylistId = await getUploadsPlaylistId(channelId, apiKey);
+    return withCache(
+        `channel:${fingerprint(apiKey)}:${channelId}:${maxResults}:${pageToken || ''}`,
+        FEED_TTL_MS,
+        () => getChannelVideosUncached(channelId, maxResults, pageToken, apiKey)
+    );
+}
+
+async function getChannelVideosUncached(
+    channelId: string,
+    maxResults: number,
+    pageToken: string | undefined,
+    apiKey?: string
+): Promise<ChannelVideosResponse> {
+    const yt = getYoutubeClient();
+    const playlistIds = await getUploadsPlaylistIds([channelId], apiKey);
+    const uploadsPlaylistId = playlistIds.get(channelId);
 
     if (!uploadsPlaylistId) {
         return { videos: [], hasMore: false };
@@ -244,8 +249,24 @@ export async function getPersonalizedFeed(
         return { videos: [], channelTokens: {}, hasMore: false };
     }
 
-    const yt = getYoutubeClient();
     const apiKey = await getApiKey();
+    const channelKey = channels.map(channel => channel.id).sort().join(',');
+    const tokenKey = channelTokens ? JSON.stringify(channelTokens) : '';
+    return withCache(
+        `feed:${fingerprint(apiKey)}:${channelKey}:${maxResultsPerChannel}:${maxTotalResults}:${tokenKey}`,
+        FEED_TTL_MS,
+        () => getPersonalizedFeedUncached(channels, maxResultsPerChannel, channelTokens, maxTotalResults, apiKey)
+    );
+}
+
+async function getPersonalizedFeedUncached(
+    channels: Channel[],
+    maxResultsPerChannel: number,
+    channelTokens: Record<string, string | undefined> | undefined,
+    maxTotalResults: number,
+    apiKey?: string
+): Promise<PersonalizedFeedResponse> {
+    const yt = getYoutubeClient();
     const playlistIds = await getUploadsPlaylistIds(channels.map(c => c.id), apiKey);
     const fetchLimit = Math.min(50, Math.max(maxResultsPerChannel * 2, 10));
 
@@ -381,8 +402,22 @@ export async function searchCategoryVideos(
         return { videos: [], hasMore: false };
     }
 
-    const yt = getYoutubeClient();
     const apiKey = await getApiKey();
+    const channelKey = channels.map(channel => channel.id).sort().join(',');
+    return withCache(
+        `search:${fingerprint(apiKey)}:${channelKey}:${query.trim().toLowerCase()}:${maxResultsPerChannel}`,
+        FEED_TTL_MS,
+        () => searchCategoryVideosUncached(channels, query, maxResultsPerChannel, apiKey)
+    );
+}
+
+async function searchCategoryVideosUncached(
+    channels: Channel[],
+    query: string,
+    maxResultsPerChannel: number,
+    apiKey?: string
+): Promise<{ videos: Video[]; hasMore: boolean }> {
+    const yt = getYoutubeClient();
     try {
         const searchPromises = channels.map(async (ch) => {
             try {
@@ -533,8 +568,20 @@ export async function searchMusicVideos(
     query: string = 'lofi ambient focus music',
     maxResults = 24
 ): Promise<Video[]> {
-    const yt = getYoutubeClient();
     const apiKey = await getApiKey();
+    return withCache(
+        `music:${fingerprint(apiKey)}:${query}:${maxResults}`,
+        FEED_TTL_MS,
+        () => searchMusicVideosUncached(query, maxResults, apiKey)
+    );
+}
+
+async function searchMusicVideosUncached(
+    query: string,
+    maxResults: number,
+    apiKey?: string
+): Promise<Video[]> {
+    const yt = getYoutubeClient();
     try {
         const response = await yt.search.list({
             key: apiKey,
@@ -643,8 +690,22 @@ export async function fetchElonMuskVideos(
     maxResults = 24,
     minSubscribers = 50000
 ): Promise<Video[]> {
-    const yt = getYoutubeClient();
     const apiKey = await getApiKey();
+    return withCache(
+        `elon:${fingerprint(apiKey)}:${filter}:${searchQuery.trim().toLowerCase()}:${maxResults}:${minSubscribers}`,
+        FEED_TTL_MS,
+        () => fetchElonMuskVideosUncached(filter, searchQuery, maxResults, minSubscribers, apiKey)
+    );
+}
+
+async function fetchElonMuskVideosUncached(
+    filter: 'all' | 'talks' | 'interviews' | 'podcasts',
+    searchQuery: string,
+    maxResults: number,
+    minSubscribers: number,
+    apiKey?: string
+): Promise<Video[]> {
+    const yt = getYoutubeClient();
     try {
         let q = 'Elon Musk';
         if (searchQuery.trim()) {

@@ -19,7 +19,7 @@ export default function ThemeToggle() {
     return (
         <button
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="group relative p-2 rounded-xl transition-all duration-300 hover:bg-neutral-100 dark:hover:bg-white/5 active:scale-95 border border-transparent hover:border-neutral-200 dark:hover:border-white/10"
+            className="group relative rounded-xl border border-transparent p-2 transition-all duration-200 hover:border-[var(--line)] hover:bg-[var(--surface-2)] active:scale-95"
             aria-label="Toggle theme"
         >
             <div className="relative">

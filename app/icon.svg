@@ -1,11 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <defs>
-    <linearGradient id="mytubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22C55E" />
-      <stop offset="50%" stop-color="#10B981" />
-      <stop offset="100%" stop-color="#14B8A6" />
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="7" fill="url(#mytubeGrad)"/>
-  <polygon points="12,9 23,16 12,23" fill="#FFFFFF"/>
+  <rect width="32" height="32" rx="9" fill="#E24A2B"/>
+  <polygon points="12,8.5 23.5,16 12,23.5" fill="#FFF8F4"/>
 </svg>
