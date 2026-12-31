@@ -6,7 +6,7 @@ import { ABUNDANCE_FEED_ID } from '../lib/curatedFeeds';
 interface CategoryTabsProps {
     categories: Category[];
     activeCategoryId: string | null;
-    onSelect: (categoryId: string) => void;
+    onSelect?: (categoryId: string) => void;
     onPrefetch?: (categoryId: string) => void;
 }
 
@@ -39,7 +39,7 @@ export default function CategoryTabs({ categories, activeCategoryId, onSelect, o
                     <button
                         key={tab.id}
                         type="button"
-                        onClick={() => onSelect(tab.id)}
+                        onClick={() => onSelect?.(tab.id)}
                         onMouseEnter={() => onPrefetch?.(tab.id)}
                         onFocus={() => onPrefetch?.(tab.id)}
                         className={tabClass(isActive)}

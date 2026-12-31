@@ -1,5 +1,5 @@
 import { UserInterests } from '../lib/types';
-import { FeedScope, loadFeed } from '../lib/loadFeed';
+import { FeedScope, LoadedFeed, loadFeed } from '../lib/loadFeed';
 import FeedBoard from './FeedBoard';
 
 export { resolveFeedScope } from '../lib/loadFeed';
@@ -11,7 +11,23 @@ interface FeedFetcherProps {
 }
 
 export default async function FeedFetcher({ interests, scope }: FeedFetcherProps) {
-    const loaded = await loadFeed(interests, scope);
+    let loaded: LoadedFeed;
+    try {
+        loaded = await loadFeed(interests, scope);
+    } catch (error) {
+        console.error('Failed to load feed:', error);
+        loaded = {
+            videos: [],
+            title: scope.scopeName === 'Home Feed' ? 'Your Personalized Feed' : `Videos from ${scope.scopeName}`,
+            feedType: scope.isAbundanceFeed || scope.channelIdFilter
+                ? 'channel'
+                : scope.categoryIdFilter && scope.categoryIdFilter !== 'all'
+                    ? 'category'
+                    : 'home',
+            channelId: scope.channelIdFilter,
+            categoryId: scope.categoryIdFilter && scope.categoryIdFilter !== 'all' ? scope.categoryIdFilter : undefined,
+        };
+    }
 
     return (
         <FeedBoard
