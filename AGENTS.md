@@ -7,8 +7,8 @@ After a code change is finished and checked, ship it to production and report wh
 1. Commit the change with a clear message.
 2. Push the branch to `origin`.
 3. Open a pull request into `main` if one is not already open.
-4. Merge that pull request into `main` once the checks that block the merge have passed.
-5. If a check fails, fix it and push again. Do not merge a failing change.
+4. After the changes are complete, always merge that pull request into `main`. Do not leave the pull request open waiting for a separate merge request. Merge once the checks that block the merge have passed.
+5. If a check fails, fix it and push again. Do not merge a failing change while checks that block the merge are failing.
 
 ## Check Vercel
 
